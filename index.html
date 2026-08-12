@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Spam Email Detection — Logic Engine</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            color: #1a2b4c;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .logic-card {
+            background: #f0f4ff;
+            border: 1px solid #d3ddf7;
+            border-radius: 8px;
+            padding: 20px 25px;
+            margin-bottom: 25px;
+        }
+
+        .logic-card h2 {
+            margin-top: 18px;
+            font-size: 17px;
+            color: #1a2b4c;
+        }
+
+        .logic-card h2:first-child {
+            margin-top: 0;
+        }
+
+        .prop-list {
+            padding-left: 20px;
+            line-height: 1.7;
+        }
+
+        .formula {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: #1a2b4c;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 16px;
+            letter-spacing: 0.5px;
+        }
+
+        .formula.simplified {
+            background: #1e7e34;
+        }
+
+        .note {
+            color: #555;
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        .form-card {
+            background: #f9fafc;
+            border: 1px solid #e0e4ea;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .form-card h2 {
+            margin-top: 0;
+            font-size: 17px;
+            color: #1a2b4c;
+        }
+
+        .checkbox-row {
+            display: block;
+            margin-bottom: 12px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        button {
+            margin-top: 10px;
+            background: #2952e3;
+            color: #fff;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1e3fc0;
+        }
+
+        .result-card {
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .result-card.success {
+            background: #e6f7ec;
+            border: 1px solid #34a853;
+        }
+
+        .result-card.success h2 {
+            color: #1e7e34;
+        }
+
+        .result-card.failure {
+            background: #fdeaea;
+            border: 1px solid #e33d3d;
+        }
+
+        .result-card.failure h2 {
+            color: #c0392b;
+        }
+
+        .result-card ol {
+            padding-left: 20px;
+            line-height: 1.8;
+        }
+
+        .truth-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .truth-table th,
+        .truth-table td {
+            border: 1px solid #ddd;
+            padding: 8px 10px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .truth-table th {
+            background: #1a2b4c;
+            color: #fff;
+        }
+
+        .truth-table .yes {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .truth-table .no {
+            color: #1e7e34;
+            font-weight: bold;
+        }
+
+        .truth-table tr.highlight {
+            background: #fff3cd;
+            outline: 2px solid #f0ad4e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Spam Email Detection</h1>
+        <p class="subtitle">A propositional-logic based spam classifier</p>
+
+        <div class="logic-card">
+            <h2>1. Propositions</h2>
+            <ul class="prop-list">
+                <li><b>U</b> = "Unknown Sender"</li>
+                <li><b>L</b> = "Suspicious Links"</li>
+                <li><b>M</b> = "Malware Attachment"</li>
+                <li><b>K</b> = "Too Many Promotional Keywords"</li>
+                <li><b>S</b> = "The email is Spam" (conclusion)</li>
+            </ul>
+
+            <h2>2. Logical Formula</h2>
+            <p class="formula">S &equiv; (U &and; L) &or; (U &and; K) &or; M</p>
+
+            <h2>3. Simplified Formula (Distributive Law)</h2>
+            <p class="formula simplified">S &equiv; (U &and; (L &or; K)) &or; M</p>
+            <p class="note">(U &and; L) &or; (U &and; K) &nbsp;=&nbsp; U &and; (L &or; K) — factoring out common term U
+            </p>
+        </div>
+
+        <form class="form-card" id="spamForm" onsubmit="return classify(event)">
+            <h2>4. Test an Email</h2>
+            <label class="checkbox-row">
+                <input type="checkbox" id="U"> Unknown Sender
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" id="L"> Suspicious Links
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" id="M"> Malware Attachment
+            </label>
+            <label class="checkbox-row">
+                <input type="checkbox" id="K"> Too Many Promotional Keywords
+            </label>
+            <button type="submit">Classify Email</button>
+        </form>
+
+        <div class="result-card" id="resultCard">
+            <h2 id="resultTitle"></h2>
+            <h3>Inference-Rule Proof:</h3>
+            <ol id="proofSteps"></ol>
+        </div>
+
+        <h2>Truth Table (all 16 combinations)</h2>
+        <table class="truth-table">
+            <thead>
+                <tr>
+                    <th>U</th>
+                    <th>L</th>
+                    <th>M</th>
+                    <th>K</th>
+                    <th>S (Spam)</th>
+                </tr>
+            </thead>
+            <tbody id="truthTableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        // ---------------------------------------------------------------
+        // TASK 2: LOGICAL FORMULA (raw)      S = (U AND L) OR (U AND K) OR M
+        // TASK 3: SIMPLIFIED (Distributive)  S = (U AND (L OR K)) OR M
+        // ---------------------------------------------------------------
+        function isSpam(U, L, M, K) {
+            return (U && (L || K)) || M;
+        }
+
+        // ---------------------------------------------------------------
+        // TASK 4: INFERENCE RULES
+        //   Modus Ponens:              P, P -> Q   |-  Q
+        //   Disjunction Introduction:  P           |-  P v Q
+        //   Conjunction Introduction:  P, Q        |-  P ^ Q
+        // ---------------------------------------------------------------
+        function buildInferenceProof(U, L, M, K) {
+            const steps = [];
+
+            if (M) {
+                steps.push("Premise: M is True (malware attachment present).");
+                steps.push("Rule — Disjunction Introduction: M &#8866; (U &and; (L &or; K)) &or; M.");
+                steps.push("Therefore S is True.");
+                return { steps, spam: true };
+            }
+
+            if (U && (L || K)) {
+                steps.push(`Premise: U is ${U ? "True" : "False"} (unknown sender).`);
+                if (L) {
+                    steps.push("Premise: L is True (suspicious link present).");
+                    steps.push("Rule — Disjunction Introduction: L &#8866; (L &or; K).");
+                } else if (K) {
+                    steps.push("Premise: K is True (too many promo keywords).");
+                    steps.push("Rule — Disjunction Introduction: K &#8866; (L &or; K).");
+                }
+                steps.push("Rule — Conjunction Introduction: U, (L &or; K) &#8866; U &and; (L &or; K).");
+                steps.push("Rule — Modus Ponens: [U &and; (L &or; K)] &rarr; S, and U &and; (L &or; K) is True &#8866; S.");
+                steps.push("Therefore S is True.");
+                return { steps, spam: true };
+            }
+
+            steps.push("Premise: M is False — malware clause does not fire.");
+            steps.push(`Premise: U is ${U ? "True" : "False"}, L is ${L ? "True" : "False"}, K is ${K ? "True" : "False"} — so U &and; (L &or; K) evaluates to False.`);
+            steps.push("Since neither disjunct of S &equiv; [U &and; (L &or; K)] &or; M is True, by definition of &or;, S is False.");
+            steps.push("Therefore S is False (not spam).");
+            return { steps, spam: false };
+        }
+
+        function classify(event) {
+            event.preventDefault();
+            const U = document.getElementById("U").checked ? 1 : 0;
+            const L = document.getElementById("L").checked ? 1 : 0;
+            const M = document.getElementById("M").checked ? 1 : 0;
+            const K = document.getElementById("K").checked ? 1 : 0;
+
+            const { steps, spam } = buildInferenceProof(U, L, M, K);
+
+            const card = document.getElementById("resultCard");
+            const title = document.getElementById("resultTitle");
+            const list = document.getElementById("proofSteps");
+
+            title.textContent = "Result: " + (spam ? "SPAM" : "NOT SPAM");
+            card.className = "result-card " + (spam ? "failure" : "success");
+            card.style.display = "block";
+
+            list.innerHTML = "";
+            steps.forEach(s => {
+                const li = document.createElement("li");
+                li.innerHTML = s;
+                list.appendChild(li);
+            });
+
+            highlightTruthTableRow(U, L, M, K);
+            return false;
+        }
+
+        function buildTruthTable() {
+            const tbody = document.getElementById("truthTableBody");
+            tbody.innerHTML = "";
+            for (let U = 0; U <= 1; U++) {
+                for (let L = 0; L <= 1; L++) {
+                    for (let M = 0; M <= 1; M++) {
+                        for (let K = 0; K <= 1; K++) {
+                            const result = isSpam(U, L, M, K) ? 1 : 0;
+                            const tr = document.createElement("tr");
+                            tr.id = `row-${U}${L}${M}${K}`;
+                            tr.innerHTML = `
+                        <td>${U}</td>
+                        <td>${L}</td>
+                        <td>${M}</td>
+                        <td>${K}</td>
+                        <td class="${result ? 'yes' : 'no'}">${result}</td>
+                    `;
+                            tbody.appendChild(tr);
+                        }
+                    }
+                }
+            }
+        }
+
+        function highlightTruthTableRow(U, L, M, K) {
+            document.querySelectorAll(".truth-table tr").forEach(tr => tr.classList.remove("highlight"));
+            const row = document.getElementById(`row-${U}${L}${M}${K}`);
+            if (row) row.classList.add("highlight");
+        }
+
+        buildTruthTable();
+    </script>
+
+</body>
+
+</html>
